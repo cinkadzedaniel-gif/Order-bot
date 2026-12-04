@@ -1,22 +1,19 @@
+
 import os
 from dotenv import load_dotenv
+
 from aiogram import Router
-from aiogram.filters import CommandStart
-from aiogram.types import Message
-from keyb import main_keyboard, admin_panel, admin_main_keyboard
 from aiogram.filters import CommandStart, CommandObject
 from aiogram.fsm.context import FSMContext
+from aiogram.types import Message
 
+from keyb import main_keyboard, admin_main_keyboard, cancel_keyboard
 from tz import TZ
-from keyb import cancel_keyboard
-
-
 
 load_dotenv()
 
 start_router = Router()
 
-# Безпечне зчитування ADMIN_ID: якщо змінна відсутня, підставляється 0
 admin_id_env = os.getenv("ADMIN_ID")
 ADMIN_ID = int(admin_id_env) if admin_id_env else 0
 
@@ -27,7 +24,7 @@ async def start(
     state: FSMContext,
     command: CommandObject
 ):
-    # Адміністратор отримує своє меню
+    # Меню адміністратора
     if message.from_user.id == ADMIN_ID:
         await message.answer(
             "Вітаю, адміне!",
@@ -64,17 +61,27 @@ async def start(
         }
     }
 
-    # Перевіряємо параметр посилання
-    tariff = tariffs.get(command.args)
+    # TUTOR BOT
+    tutor_bot = {
+        "name": "TUTOR BOT",
+        "features": (
+            "Організація груп та учнів, розклад занять, "
+            "домашні завдання, навчальні матеріали, "
+            "нагадування та інформація про репетитора."
+        )
+    }
+
+    args = command.args
+
+    # Перевірка тарифів Beauty Bot
+    tariff = tariffs.get(args)
 
     if tariff:
-        # Записуємо інформацію в FSM
         await state.update_data(
             types=f"Beauty Bot — тариф {tariff['name']}",
             func=tariff["features"]
         )
 
-        # Переходимо одразу до запитання про бюджет
         await state.set_state(TZ.waiting_for_money)
 
         await message.answer(
@@ -84,6 +91,115 @@ async def start(
             f"{tariff['features']}\n\n"
             f"<b>Крок 3/4:</b> Вкажіть бажаний бюджет "
             f"або додаткові побажання щодо замовлення:",
+            parse_mode="HTML",
+            reply_markup=cancel_keyboard()
+        )
+        return
+
+    # Перевірка переходу з TUTOR BOT
+
+# Тарифи TUTOR BOT
+tutor_tariffs = {
+    "tutor_basic": {
+        "name": "BASIC",
+        "price": "499 грн",
+        "features": (
+            "Групи та учні\n"
+            "Розклад занять\n"
+            "Домашні завдання\n"
+            "Навчальні матеріали\n"
+            "Нагадування\n"
+            "Інформація про репетитора"
+        )
+    },
+    "tutor_plus": {
+        "name": "PLUS",
+        "price": "999 грн",
+        "features": (
+            "Усе з BASIC\n"
+            "Облік відвідуваності\n"
+            "Облік оплачених занять\n"
+            "Облік оплат і заборгованостей\n"
+            "Статистика учнів"
+        )
+    },
+    "tutor_pro": {
+        "name": "PRO",
+        "price": "1 499 грн",
+        "features": (
+            "Усе з PLUS\n"
+            "Тести та контрольні\n"
+            "Здача домашніх завдань\n"
+            "Автоматичні звіти\n"
+            "Повідомлення батькам\n"
+            "Запис на заняття"
+        )
+    }
+}
+
+args = command.args
+
+# Перевірка тарифів Beauty Bot
+tariff = tariffs.get(args)
+
+if tariff:
+    await state.update_data(
+        types=f"Beauty Bot — тариф {tariff['name']}",
+        func=tariff["features"]
+    )
+
+    await state.set_state(TZ.waiting_for_money)
+
+    await message.answer(
+        f"👋 Чудово! Ви обрали тариф "
+        f"<b>{tariff['name']}</b> для Beauty Bot.\n\n"
+        f"🛠 <b>Функціонал тарифу:</b>\n"
+        f"{tariff['features']}\n\n"
+        f"<b>Крок 3/4:</b> Вкажіть бажаний бюджет "
+        f"або додаткові побажання щодо замовлення:",
+        parse_mode="HTML",
+        reply_markup=cancel_keyboard()
+    )
+    return
+
+    # Перевірка тарифів TUTOR BOT
+    tutor_tariff = tutor_tariffs.get(args)
+
+    if tutor_tariff:
+        await state.clear()
+
+        await state.update_data(
+            types=(
+                f"TUTOR BOT — тариф {tutor_tariff['name']} "
+                f"({tutor_tariff['price']})"
+            ),
+            func=tutor_tariff["features"]
+        )
+
+        await state.set_state(TZ.waiting_for_money)
+
+        await message.answer(
+            f"👋 Ви обрали тариф <b>{tutor_tariff['name']}</b> "
+            f"для TUTOR BOT.\n\n"
+            f"💰 <b>Вартість:</b> {tutor_tariff['price']}\n\n"
+            f"📚 <b>Функціонал:</b>\n"
+            f"{tutor_tariff['features']}\n\n"
+            f"<b>Крок 3/4:</b> Вкажіть бажаний бюджет "
+            f"або додаткові побажання щодо замовлення:",
+            parse_mode="HTML",
+            reply_markup=cancel_keyboard()
+        )
+        return
+
+
+        await state.set_state(TZ.waiting_for_money)
+
+        await message.answer(
+            "👋 Чудово! Ви зацікавилися <b>TUTOR BOT</b>!\n\n"
+            "📚 <b>Основний функціонал:</b>\n"
+            f"{tutor_bot['features']}\n\n"
+            "<b>Крок 3/4:</b> Вкажіть бажаний бюджет "
+            "або додаткові побажання щодо замовлення:",
             parse_mode="HTML",
             reply_markup=cancel_keyboard()
         )
