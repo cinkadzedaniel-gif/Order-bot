@@ -36,7 +36,7 @@ def admin_main_keyboard():
             KeyboardButton(text="🔐 Адмін-панель"),
             
          ],
-         [KeyboardButton(text="📱 Відкрити міні-апп")], 
+         
       ],
       resize_keyboard=True,
   )
