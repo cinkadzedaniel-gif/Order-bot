@@ -34,7 +34,9 @@ def admin_main_keyboard():
           ],
           [ KeyboardButton(text = "📩 Підтримка"), 
             KeyboardButton(text="🔐 Адмін-панель"),
+            
          ],
+         [KeyboardButton(text="📱 Відкрити міні-апп")], 
       ],
       resize_keyboard=True,
   )
@@ -202,3 +204,6 @@ def admin_panel():
         [KeyboardButton(text="У головне меню")],
       ]
    )
+
+
+

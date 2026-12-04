@@ -1,9 +1,11 @@
 from aiogram import Router, F
 from aiogram.types import Message
+from aiogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 from dotenv import load_dotenv
 import os
 from keyb import admin_panel, main_keyboard, admin_main_keyboard
 from base import Session, User
+
 
 load_dotenv()
 
@@ -18,6 +20,21 @@ async def start_admin(message: Message):
     if message.from_user.id != ADMIN_ID:
         return
     await message.answer("Адмін панель відкрита! Оберіть дію:", reply_markup=admin_panel())
+
+
+@admin_router.message(F.text == "📱 Відкрити міні-апп")
+async def open_app(message:Message):
+    keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text="🚀 Запустити додаток", 
+                    web_app=WebAppInfo(url="https://mini-appforordenbot.vercel.app")
+                )
+            ]
+        ]
+    )
+    await message.answer("Натисніть кнопку нижче, щоб відкрити додаток:", reply_markup=keyboard)
 
 
 # Змінено з callback_query на message, оскільки це кнопка з Reply-клавіатури
